@@ -611,19 +611,33 @@ else:
   </div>
 </footer>
 
-<script src="metacog.js"></script>
+<!-- Registration modal (shown when no localStorage profile found) -->
+<div id="quiz-reg-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,30,30,.78);display:flex;align-items:center;justify-content:center;padding:1rem;">
+  <div style="background:#0b1420;border:1.5px solid rgba(2,173,165,.35);border-radius:14px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.5);">
+    <div style="background:linear-gradient(135deg,#02ADA5,#0D55A7);padding:1.25rem 1.5rem;border-radius:12px 12px 0 0;">
+      <h2 style="margin:0;font-size:1.15rem;color:#fff;">🎓 Student Registration</h2>
+      <p style="margin:.4rem 0 0;font-size:.82rem;color:rgba(255,255,255,.85);">Your details are saved on this device. You will not be asked again after this.</p>
+    </div>
+    <div style="padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.85rem;">
+      <label style="font-size:.85rem;font-weight:600;">Full Name<br><input id="qr-name" type="text" placeholder="e.g. Ahmad bin Ibrahim" style="width:100%;margin-top:.3rem;padding:.5rem .7rem;border-radius:7px;border:1.5px solid rgba(255,255,255,.15);background:#111c2d;color:#fff;font-size:.9rem;"></label>
+      <label style="font-size:.85rem;font-weight:600;">Gender<br>
+        <span style="display:flex;gap:1rem;margin-top:.4rem;">
+          <label style="font-weight:400;display:flex;align-items:center;gap:.35rem;"><input type="radio" name="qr-gender" value="M"> Male</label>
+          <label style="font-weight:400;display:flex;align-items:center;gap:.35rem;"><input type="radio" name="qr-gender" value="F"> Female</label>
+        </span>
+      </label>
+      <label style="font-size:.85rem;font-weight:600;">MyKid / IC Number<br><input id="qr-mykid" type="text" placeholder="e.g. 050312-06-1234" style="width:100%;margin-top:.3rem;padding:.5rem .7rem;border-radius:7px;border:1.5px solid rgba(255,255,255,.15);background:#111c2d;color:#fff;font-size:.9rem;"></label>
+      <label style="font-size:.85rem;font-weight:600;">Matric ID / Student ID<br><input id="qr-matric" type="text" placeholder="e.g. CA21057" style="width:100%;margin-top:.3rem;padding:.5rem .7rem;border-radius:7px;border:1.5px solid rgba(255,255,255,.15);background:#111c2d;color:#fff;font-size:.9rem;"></label>
+      <label style="font-size:.85rem;font-weight:600;">Class / Programme<br><input id="qr-class" type="text" placeholder="e.g. BKTC 2 or 4 Sains" style="width:100%;margin-top:.3rem;padding:.5rem .7rem;border-radius:7px;border:1.5px solid rgba(255,255,255,.15);background:#111c2d;color:#fff;font-size:.9rem;"></label>
+      <label style="font-size:.85rem;font-weight:600;">School / Institution Code <span style="color:#ef4444;">*</span><br><input id="qr-school-code" type="text" placeholder="e.g. SKB001 or UMPSA" style="width:100%;margin-top:.3rem;padding:.5rem .7rem;border-radius:7px;border:1.5px solid rgba(255,255,255,.15);background:#111c2d;color:#fff;font-size:.9rem;"></label>
+      <label style="font-size:.85rem;font-weight:600;">Institution / School Name <span style="color:#ef4444;">*</span><br><input id="qr-school-name" type="text" placeholder="e.g. SMK Semambu Kuantan" style="width:100%;margin-top:.3rem;padding:.5rem .7rem;border-radius:7px;border:1.5px solid rgba(255,255,255,.15);background:#111c2d;color:#fff;font-size:.9rem;"></label>
+      <div id="qr-err" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);border-radius:7px;padding:.6rem .9rem;color:#ef4444;font-size:.83rem;"></div>
+      <button id="qr-save-btn" style="background:linear-gradient(135deg,#02ADA5,#0D55A7);color:#fff;border:none;border-radius:8px;padding:.75rem 1.5rem;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:.3rem;">Save &amp; Start Quiz ▶</button>
+    </div>
+  </div>
+</div>
+
 <script>
-/*
- * IMPORTANT — GAS route required:
- * Add the following case to your lilex_lms.gs doPost() handler so this quiz
- * routes to the new "Quiz" spreadsheet tab:
- *
- *   else if (data.event === 'quiz_submit') {
- *     upsert(ss, 'Quiz', data.student_matric || '', data);
- *   }
- *
- * Then create the "Quiz" tab via setupTabs() or manually.
- */
 (function(){
   var LMS_KEY   = 'lilex_profile';
   var LMS_KEY2  = 'lilex_lms_student';   // fallback key
@@ -683,8 +697,37 @@ else:
     try { student = JSON.parse(localStorage.getItem(LMS_KEY2)||'null'); } catch(e){}
   }
   if (!student || !student.name) {
-    document.getElementById('ci-noreg').style.display = 'block';
-    document.getElementById('ci-form').style.display  = 'none';
+    var ov = document.getElementById('quiz-reg-overlay');
+    if (ov) ov.style.display = 'flex';
+    /* Save registration and reload */
+    var btn = document.getElementById('qr-save-btn');
+    if (btn) btn.addEventListener('click', function() {
+      var name = (document.getElementById('qr-name').value||'').trim();
+      var matric = (document.getElementById('qr-matric').value||'').trim().toUpperCase();
+      var schoolCode = (document.getElementById('qr-school-code').value||'').trim();
+      var schoolName = (document.getElementById('qr-school-name').value||'').trim();
+      var err = document.getElementById('qr-err');
+      if (!name || !matric || !schoolCode || !schoolName) {
+        err.textContent = 'Please fill in all required fields (Name, Matric, School Code, School Name).';
+        err.style.display = 'block'; return;
+      }
+      var gender = '';
+      var gEl = document.querySelector('input[name="qr-gender"]:checked');
+      if (gEl) gender = gEl.value;
+      var profile = {
+        name: name,
+        matric: matric,
+        gender: gender,
+        mykid: (document.getElementById('qr-mykid').value||'').trim(),
+        kelas: (document.getElementById('qr-class').value||'').trim(),
+        school_code: schoolCode,
+        school: schoolName,
+        age: '', state: '', phone: '', email: ''
+      };
+      localStorage.setItem(LMS_KEY, JSON.stringify(profile));
+      localStorage.setItem(LMS_KEY2, JSON.stringify(profile));
+      location.reload();
+    });
   }
 
   /* ── Active student chip ── */
@@ -781,7 +824,7 @@ else:
       var chosen = parseInt(r.value);
       var correct = ANSWERS[qid];
       var sec     = SEC_LABELS[qid];
-      mcqResp[qid] = chosen;
+      mcqResp[qid] = ['A','B','C','D'][chosen] || chosen;
       secTotals[sec] = (secTotals[sec]||0) + 1;
       if (chosen === correct) { score++; secScores[sec] = (secScores[sec]||0) + 1; }
     });
