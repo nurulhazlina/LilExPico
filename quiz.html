@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Activity Quiz | LilEx5 Pico IoT Module</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%2302ADA5'/%3E%3C/svg%3E">
+<style>
+/* ── hero ── */
+.ci-hero{background:linear-gradient(135deg,#02ADA5 0%,#0D55A7 100%);color:#fff;padding:2.5rem 0 2rem;text-align:center;}
+.ci-badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;font-size:.72rem;font-weight:700;padding:.2rem .9rem;letter-spacing:.06em;margin-bottom:.8rem;}
+.ci-hero h1{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:900;margin:.3rem 0 .6rem;}
+.ci-hero p{font-size:.92rem;color:rgba(255,255,255,.85);max-width:500px;margin:0 auto;}
+
+/* ── instructions ── */
+.ci-instructions{background:rgba(2,173,165,.08);border:1.5px solid rgba(2,173,165,.25);border-radius:12px;padding:1.1rem 1.4rem;margin:1.8rem 0;font-size:.88rem;line-height:1.65;}
+.ci-instructions strong{color:#0D55A7;}
+
+/* ── progress ── */
+.ci-progress-wrap{position:sticky;top:0;z-index:100;background:var(--bg,#0b1420);border-bottom:1px solid rgba(255,255,255,.08);padding:.6rem 0;}
+.ci-progress-inner{display:flex;align-items:center;gap:1rem;max-width:900px;margin:0 auto;padding:0 1.25rem;}
+.ci-progress-bar{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.ci-progress-fill{height:100%;background:linear-gradient(90deg,#02ADA5,#0D55A7);border-radius:3px;transition:width .3s;width:0%;}
+.ci-progress-txt{font-size:.78rem;font-weight:700;color:rgba(255,255,255,.55);white-space:nowrap;}
+
+/* ── sections ── */
+.ci-section{margin:2rem 0;}
+.ci-sec-head{font-size:1rem;font-weight:800;color:#02ADA5;border-left:3px solid #02ADA5;padding-left:.75rem;margin-bottom:1.2rem;}
+
+/* ── MCQ ── */
+.ci-q{background:var(--card,#111c2d);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:.9rem;transition:border-color .2s;}
+.ci-q.ci-answered{border-color:rgba(2,173,165,.3);}
+.ci-q.ci-wrong-mark{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.04);}
+.ci-qtext{margin:0 0 .85rem;font-size:.92rem;line-height:1.6;}
+.ci-num{font-weight:900;color:#02ADA5;margin-right:.3rem;}
+.ci-opts{display:flex;flex-direction:column;gap:.45rem;}
+.ci-opt{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem .7rem;border-radius:7px;cursor:pointer;border:1.5px solid rgba(255,255,255,.07);transition:background .15s,border-color .15s;font-size:.88rem;}
+.ci-opt:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.18);}
+.ci-opt input[type=radio]{margin-top:.18rem;accent-color:#02ADA5;flex-shrink:0;}
+.ci-opt.ci-sel{background:rgba(2,173,165,.1);border-color:rgba(2,173,165,.4);}
+.ci-opt.ci-correct-show{background:rgba(16,185,129,.12);border-color:#10b981;}
+.ci-opt.ci-wrong-show{background:rgba(239,68,68,.1);border-color:#ef4444;}
+.ci-letter{font-weight:700;color:rgba(255,255,255,.45);flex-shrink:0;width:16px;}
+.ci-opt-text code,.ci-qtext code{background:rgba(255,255,255,.1);padding:.05em .3em;border-radius:3px;font-size:.85em;}
+.ci-opt-text pre,.ci-qtext pre{background:rgba(0,0,0,.3);padding:.5rem .75rem;border-radius:6px;font-size:.8rem;margin:.4rem 0 0;white-space:pre-wrap;}
+
+/* ── submit ── */
+.ci-submit-wrap{text-align:center;margin:2.5rem 0 1.5rem;}
+.ci-notice{background:rgba(245,162,29,.1);border:1.5px solid rgba(245,162,29,.4);border-radius:8px;padding:.8rem 1.2rem;color:#f5a21d;font-size:.88rem;font-weight:600;display:none;margin-bottom:1rem;}
+.ci-btn{background:linear-gradient(135deg,#02ADA5,#0D55A7);color:#fff;border:none;border-radius:999px;padding:.95rem 2.5rem;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity .2s;letter-spacing:.02em;}
+.ci-btn:hover{opacity:.88;}
+.ci-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ── results ── */
+#ci-results{display:none;}
+.ci-score-box{background:linear-gradient(135deg,#02ADA5 0%,#0D55A7 100%);border-radius:16px;padding:2rem;text-align:center;margin:1.5rem 0;color:#fff;}
+.ci-score-big{font-size:4rem;font-weight:900;line-height:1;}
+.ci-score-label{font-size:.85rem;opacity:.8;margin-top:.3rem;}
+.ci-sec-results{margin:1.5rem 0;}
+.ci-sec-row{display:flex;align-items:center;gap:.9rem;padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:.86rem;}
+.ci-sec-row-name{flex:1;color:rgba(255,255,255,.75);}
+.ci-sec-row-score{font-weight:800;color:#02ADA5;min-width:50px;text-align:right;}
+.ci-sec-bar{flex:2;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.ci-sec-bar-fill{height:100%;background:linear-gradient(90deg,#02ADA5,#0D55A7);border-radius:3px;}
+.ci-review-btn{background:transparent;border:1.5px solid rgba(255,255,255,.25);color:rgba(255,255,255,.7);border-radius:8px;padding:.5rem 1.2rem;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;margin-top:.5rem;transition:all .2s;}
+.ci-review-btn:hover{border-color:#fff;color:#fff;}
+
+/* ── not-registered ── */
+.ci-noreg{background:rgba(239,68,68,.1);border:1.5px solid rgba(239,68,68,.4);border-radius:12px;padding:1.2rem 1.5rem;text-align:center;margin:2rem 0;}
+.ci-noreg strong{color:#ef4444;}
+.ci-noreg a{color:#ef4444;font-weight:700;}
+
+/* ── part heading ── */
+.part-head{font-size:1.3rem;font-weight:900;color:#02ADA5;margin:2.5rem 0 .4rem;padding-top:1rem;border-top:2px solid rgba(255,255,255,.07);}
+.part-sub{font-size:.88rem;color:rgba(255,255,255,.6);margin:.2rem 0 1.2rem;}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<div class="chev"><span>See</span><span>Think</span><span>Explore</span><span>Marvel</span></div>
+<nav class="sitenav"><div class="wrap">
+  <a class="brand" href="index.html">LilEx5 <span>Pico IoT Module</span></a>
+  <a class="nl" href="index.html">Home</a>
+  <details class="navsel">
+    <summary>Activities</summary>
+    <div class="navmenu" role="menu">
+      <a href="activity-0.html"><b>Activity 0</b>: Getting Started</a>
+      <a href="activity-1.html"><b>Activity 1</b>: Light Up an LED</a>
+      <a href="activity-2.html"><b>Activity 2</b>: Make an LED Blink</a>
+      <a href="activity-3.html"><b>Activity 3</b>: Digital Output &amp; Servo</a>
+      <a href="activity-4.html"><b>Activity 4</b>: Digital Input</a>
+      <a href="activity-5.html"><b>Activity 5</b>: Making Decisions</a>
+      <a href="activity-6.html"><b>Activity 6</b>: And, Or, Not</a>
+      <a href="activity-7.html"><b>Activity 7</b>: Words on a Screen</a>
+      <a href="activity-8.html"><b>Activity 8</b>: Sensors and Numbers</a>
+      <a href="activity-9.html"><b>Activity 9</b>: Soil Moisture</a>
+      <a href="activity-10.html"><b>Activity 10</b>: Internet and Data</a>
+      <a href="activity-11.html"><b>Activity 11</b>: Control from Anywhere</a>
+      <a href="activity-12.html"><b>Activity 12</b>: Sending Messages by Radio</a>
+      <a href="activity-13.html"><b>Activity 13</b>: Sending Data to a Live Dashboard</a>
+    </div>
+  </details>
+  <a class="nl" href="pinout.html">Pin reference</a>
+  <div id="activeStudentChip"><div class="chip-avatar" id="chipAvatar"></div><span class="chip-name" id="chipName"></span><button class="chip-edit" onclick="mcEditProfile()" title="Edit details">✎ Edit</button></div>
+</div></nav>
+
+<!-- ── HERO ── -->
+<div class="ci-hero">
+  <div class="wrap">
+    <div class="ci-badge">📝 LilEx5 Pico IoT · AFTER the activities</div>
+    <h1>Post-Activity Quiz</h1>
+    <p>Take this quiz <strong>after</strong> completing all 14 activities. It measures what you have learned — answer as best you can.</p>
+  </div>
+</div>
+
+<!-- ── STICKY PROGRESS ── -->
+<div class="ci-progress-wrap">
+  <div class="ci-progress-inner">
+    <div class="ci-progress-bar"><div class="ci-progress-fill" id="ci-prog-fill"></div></div>
+    <span class="ci-progress-txt" id="ci-prog-txt">0 / 50 questions answered</span>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<main><div class="wrap">
+
+  <div class="ci-noreg" id="ci-noreg" style="display:none">
+    <strong>⚠ Please register first.</strong><br>
+    Go back to <a href="index.html">the home page</a> and complete registration before taking this quiz.
+  </div>
+
+  <div class="ci-instructions" id="ci-instr">
+    <strong>Instructions:</strong>
+    This quiz has <strong>50 MCQs</strong> covering all 14 activities (Activity 0 – Activity 13). Choose the best answer for each question. All 50 questions must be answered before you can submit.
+    You can only submit <strong>once</strong>.
+  </div>
+
+  <div id="ci-form">
+    <h2 class="part-head">Quiz &mdash; 50 Questions</h2>
+    <p class="part-sub">Choose the <em>best</em> answer for each question.</p>
+
+<!-- ═ SECTION 1 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 0 · Getting Started</h3>
+
+<div class="ci-q" id="ciq-1"><p class="ci-qtext"><span class="ci-num">Q1.</span> What does the error <code>SyntaxError: invalid syntax</code> typically mean in MicroPython?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="1" data-oi="0"><input type="radio" name="q1" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">The code ran too slowly on the board</span></label>
+<label class="ci-opt" data-qid="1" data-oi="1"><input type="radio" name="q1" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">The code has a formatting or punctuation mistake Python cannot parse</span></label>
+<label class="ci-opt" data-qid="1" data-oi="2"><input type="radio" name="q1" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">The board is not connected to the computer</span></label>
+<label class="ci-opt" data-qid="1" data-oi="3"><input type="radio" name="q1" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">A variable has the wrong data type</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-2"><p class="ci-qtext"><span class="ci-num">Q2.</span> What is Thonny used for in this LMS?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="2" data-oi="0"><input type="radio" name="q2" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Drawing circuit diagrams</span></label>
+<label class="ci-opt" data-qid="2" data-oi="1"><input type="radio" name="q2" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Controlling the Pico's power supply</span></label>
+<label class="ci-opt" data-qid="2" data-oi="2"><input type="radio" name="q2" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Writing, uploading, and running MicroPython code on the Pico</span></label>
+<label class="ci-opt" data-qid="2" data-oi="3"><input type="radio" name="q2" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Measuring voltage with a multimeter</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-3"><p class="ci-qtext"><span class="ci-num">Q3.</span> What does <code>NameError: name 'x' is not defined</code> mean?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="3" data-oi="0"><input type="radio" name="q3" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>x</code> is a reserved keyword</span></label>
+<label class="ci-opt" data-qid="3" data-oi="1"><input type="radio" name="q3" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>x</code> was used before being assigned a value</span></label>
+<label class="ci-opt" data-qid="3" data-oi="2"><input type="radio" name="q3" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>x</code> is too large for the Pico's memory</span></label>
+<label class="ci-opt" data-qid="3" data-oi="3"><input type="radio" name="q3" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>x</code> has an incorrect data type</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-4"><p class="ci-qtext"><span class="ci-num">Q4.</span> What does <code>IndentationError</code> in MicroPython usually indicate?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="4" data-oi="0"><input type="radio" name="q4" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">The board is overheating</span></label>
+<label class="ci-opt" data-qid="4" data-oi="1"><input type="radio" name="q4" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">The USB connection is broken</span></label>
+<label class="ci-opt" data-qid="4" data-oi="2"><input type="radio" name="q4" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">The code inside a block is not indented consistently</span></label>
+<label class="ci-opt" data-qid="4" data-oi="3"><input type="radio" name="q4" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">The variable name is too long</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 2 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 1 · LED Output</h3>
+
+<div class="ci-q" id="ciq-5"><p class="ci-qtext"><span class="ci-num">Q5.</span> Which line correctly creates an output pin on GP11?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="5" data-oi="0"><input type="radio" name="q5" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>led = Pin(11, Pin.IN)</code></span></label>
+<label class="ci-opt" data-qid="5" data-oi="1"><input type="radio" name="q5" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>led = Pin(11, Pin.OUT)</code></span></label>
+<label class="ci-opt" data-qid="5" data-oi="2"><input type="radio" name="q5" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>led = GPIO(11, Pin.OUT)</code></span></label>
+<label class="ci-opt" data-qid="5" data-oi="3"><input type="radio" name="q5" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>led = Pin.OUT(11)</code></span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-6"><p class="ci-qtext"><span class="ci-num">Q6.</span> What does <code>led.on()</code> do?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="6" data-oi="0"><input type="radio" name="q6" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Checks whether the LED is currently on</span></label>
+<label class="ci-opt" data-qid="6" data-oi="1"><input type="radio" name="q6" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Sends a HIGH signal to the pin, switching the LED on</span></label>
+<label class="ci-opt" data-qid="6" data-oi="2"><input type="radio" name="q6" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Toggles the LED state</span></label>
+<label class="ci-opt" data-qid="6" data-oi="3"><input type="radio" name="q6" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Resets the pin to its default state</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-7"><p class="ci-qtext"><span class="ci-num">Q7.</span> Which module must you import to use <code>Pin</code> in MicroPython?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="7" data-oi="0"><input type="radio" name="q7" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>micropython</code></span></label>
+<label class="ci-opt" data-qid="7" data-oi="1"><input type="radio" name="q7" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>hardware</code></span></label>
+<label class="ci-opt" data-qid="7" data-oi="2"><input type="radio" name="q7" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>machine</code></span></label>
+<label class="ci-opt" data-qid="7" data-oi="3"><input type="radio" name="q7" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>gpio</code></span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-8"><p class="ci-qtext"><span class="ci-num">Q8.</span> What does <code>Pin.OUT</code> configure the pin to do?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="8" data-oi="0"><input type="radio" name="q8" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Read signals coming INTO the board</span></label>
+<label class="ci-opt" data-qid="8" data-oi="1"><input type="radio" name="q8" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Supply 5 V of power to a component</span></label>
+<label class="ci-opt" data-qid="8" data-oi="2"><input type="radio" name="q8" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Measure voltage on the pin</span></label>
+<label class="ci-opt" data-qid="8" data-oi="3"><input type="radio" name="q8" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Send signals OUT of the board to a component</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 3 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 2 · LED Blink</h3>
+
+<div class="ci-q" id="ciq-9"><p class="ci-qtext"><span class="ci-num">Q9.</span> What does <code>led.toggle()</code> do?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="9" data-oi="0"><input type="radio" name="q9" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Turns the LED off permanently</span></label>
+<label class="ci-opt" data-qid="9" data-oi="1"><input type="radio" name="q9" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Blinks the LED exactly three times</span></label>
+<label class="ci-opt" data-qid="9" data-oi="2"><input type="radio" name="q9" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Switches the LED from its current state to the opposite</span></label>
+<label class="ci-opt" data-qid="9" data-oi="3"><input type="radio" name="q9" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Resets the pin configuration</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-10"><p class="ci-qtext"><span class="ci-num">Q10.</span> If <code>time.sleep(1)</code> is changed to <code>time.sleep(0.1)</code> in a blink loop, the LED blinks:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="10" data-oi="0"><input type="radio" name="q10" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Slower</span></label>
+<label class="ci-opt" data-qid="10" data-oi="1"><input type="radio" name="q10" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Faster</span></label>
+<label class="ci-opt" data-qid="10" data-oi="2"><input type="radio" name="q10" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">At the same speed</span></label>
+<label class="ci-opt" data-qid="10" data-oi="3"><input type="radio" name="q10" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">It stops blinking</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-11"><p class="ci-qtext"><span class="ci-num">Q11.</span> This code runs: <code>while True: led.toggle(); time.sleep(0.5)</code>. What is the result?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="11" data-oi="0"><input type="radio" name="q11" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">The LED blinks once then stops</span></label>
+<label class="ci-opt" data-qid="11" data-oi="1"><input type="radio" name="q11" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">The LED turns on and stays on</span></label>
+<label class="ci-opt" data-qid="11" data-oi="2"><input type="radio" name="q11" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">The LED blinks continuously at 0.5 s intervals</span></label>
+<label class="ci-opt" data-qid="11" data-oi="3"><input type="radio" name="q11" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">A SyntaxError is raised</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 4 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 3 · Multiple LEDs</h3>
+
+<div class="ci-q" id="ciq-12"><p class="ci-qtext"><span class="ci-num">Q12.</span> To control three LEDs on GP11, GP12, and GP13 independently, you need:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="12" data-oi="0"><input type="radio" name="q12" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">One <code>Pin</code> object shared by all three LEDs</span></label>
+<label class="ci-opt" data-qid="12" data-oi="1"><input type="radio" name="q12" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">A special LED driver chip</span></label>
+<label class="ci-opt" data-qid="12" data-oi="2"><input type="radio" name="q12" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Three separate <code>Pin</code> objects, one per GPIO</span></label>
+<label class="ci-opt" data-qid="12" data-oi="3"><input type="radio" name="q12" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">A single array stored inside one <code>Pin</code> object</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-13"><p class="ci-qtext"><span class="ci-num">Q13.</span> The Raspberry Pi Pico's built-in LED is connected to which GPIO pin?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="13" data-oi="0"><input type="radio" name="q13" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">GP0</span></label>
+<label class="ci-opt" data-qid="13" data-oi="1"><input type="radio" name="q13" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">GP1</span></label>
+<label class="ci-opt" data-qid="13" data-oi="2"><input type="radio" name="q13" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">GP25</span></label>
+<label class="ci-opt" data-qid="13" data-oi="3"><input type="radio" name="q13" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">GP11</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-14"><p class="ci-qtext"><span class="ci-num">Q14.</span> Running LEDs in a left-to-right sequence (knight rider pattern) requires:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="14" data-oi="0"><input type="radio" name="q14" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Connecting all LEDs to the same GPIO pin</span></label>
+<label class="ci-opt" data-qid="14" data-oi="1"><input type="radio" name="q14" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Turning each LED on and off in order with timing delays</span></label>
+<label class="ci-opt" data-qid="14" data-oi="2"><input type="radio" name="q14" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Using only the built-in LED</span></label>
+<label class="ci-opt" data-qid="14" data-oi="3"><input type="radio" name="q14" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">A WiFi connection to a timing server</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 5 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 4 · Digital Input</h3>
+
+<div class="ci-q" id="ciq-15"><p class="ci-qtext"><span class="ci-num">Q15.</span> To read a button connected to GP14, which <code>Pin</code> mode do you use?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="15" data-oi="0"><input type="radio" name="q15" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>Pin.OUT</code></span></label>
+<label class="ci-opt" data-qid="15" data-oi="1"><input type="radio" name="q15" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>Pin.IN</code></span></label>
+<label class="ci-opt" data-qid="15" data-oi="2"><input type="radio" name="q15" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>Pin.PWM</code></span></label>
+<label class="ci-opt" data-qid="15" data-oi="3"><input type="radio" name="q15" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>Pin.ADC</code></span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-16"><p class="ci-qtext"><span class="ci-num">Q16.</span> What does <code>Pin.PULL_UP</code> do to an input pin?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="16" data-oi="0"><input type="radio" name="q16" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Pulls the pin voltage to 3.3 V when nothing else drives it</span></label>
+<label class="ci-opt" data-qid="16" data-oi="1"><input type="radio" name="q16" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Pulls the pin to GND</span></label>
+<label class="ci-opt" data-qid="16" data-oi="2"><input type="radio" name="q16" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Makes the button harder to press physically</span></label>
+<label class="ci-opt" data-qid="16" data-oi="3"><input type="radio" name="q16" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Connects the pin permanently to 5 V</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-17"><p class="ci-qtext"><span class="ci-num">Q17.</span> A button uses <code>PULL_UP</code>. When the button <strong>is pressed</strong>, <code>btn.value()</code> returns:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="17" data-oi="0"><input type="radio" name="q17" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>1</code></span></label>
+<label class="ci-opt" data-qid="17" data-oi="1"><input type="radio" name="q17" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>0</code></span></label>
+<label class="ci-opt" data-qid="17" data-oi="2"><input type="radio" name="q17" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>True</code></span></label>
+<label class="ci-opt" data-qid="17" data-oi="3"><input type="radio" name="q17" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>HIGH</code></span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-18"><p class="ci-qtext"><span class="ci-num">Q18.</span> Why add <code>time.sleep(0.05)</code> inside a button-reading loop?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="18" data-oi="0"><input type="radio" name="q18" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">To make the button last longer physically</span></label>
+<label class="ci-opt" data-qid="18" data-oi="1"><input type="radio" name="q18" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">To slow the read rate and reduce noisy or bouncing readings</span></label>
+<label class="ci-opt" data-qid="18" data-oi="2"><input type="radio" name="q18" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">To increase the voltage on the button pin</span></label>
+<label class="ci-opt" data-qid="18" data-oi="3"><input type="radio" name="q18" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">To make a connected LED brighter</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 6 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 5 · Making Decisions</h3>
+
+<div class="ci-q" id="ciq-19"><p class="ci-qtext"><span class="ci-num">Q19.</span> What is the purpose of <code>elif</code> in Python?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="19" data-oi="0"><input type="radio" name="q19" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">It ends an <code>if</code> block</span></label>
+<label class="ci-opt" data-qid="19" data-oi="1"><input type="radio" name="q19" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">It is another way to write <code>else</code></span></label>
+<label class="ci-opt" data-qid="19" data-oi="2"><input type="radio" name="q19" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">It checks an extra condition only when the previous <code>if</code> was False</span></label>
+<label class="ci-opt" data-qid="19" data-oi="3"><input type="radio" name="q19" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">It runs regardless of any condition</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-20"><p class="ci-qtext"><span class="ci-num">Q20.</span> What does the <code>==</code> operator do in Python?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="20" data-oi="0"><input type="radio" name="q20" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Assigns a value to a variable</span></label>
+<label class="ci-opt" data-qid="20" data-oi="1"><input type="radio" name="q20" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Checks whether two values are equal</span></label>
+<label class="ci-opt" data-qid="20" data-oi="2"><input type="radio" name="q20" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Checks whether two values are NOT equal</span></label>
+<label class="ci-opt" data-qid="20" data-oi="3"><input type="radio" name="q20" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Divides two numbers</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-21"><p class="ci-qtext"><span class="ci-num">Q21.</span> What does this code print when <code>x = 5</code>?<br><pre>if x > 10:
+    print('big')
+elif x > 3:
+    print('medium')
+else:
+    print('small')</pre></p><div class="ci-opts">
+<label class="ci-opt" data-qid="21" data-oi="0"><input type="radio" name="q21" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>big</code></span></label>
+<label class="ci-opt" data-qid="21" data-oi="1"><input type="radio" name="q21" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>medium</code></span></label>
+<label class="ci-opt" data-qid="21" data-oi="2"><input type="radio" name="q21" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>small</code></span></label>
+<label class="ci-opt" data-qid="21" data-oi="3"><input type="radio" name="q21" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>big medium</code></span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 7 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 6 · And, Or, Not</h3>
+
+<div class="ci-q" id="ciq-22"><p class="ci-qtext"><span class="ci-num">Q22.</span> With <code>PULL_UP</code>, to light an LED <em>only</em> when a button is pressed, the correct condition is:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="22" data-oi="0"><input type="radio" name="q22" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>if btn.value() == 1:</code></span></label>
+<label class="ci-opt" data-qid="22" data-oi="1"><input type="radio" name="q22" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>if btn.value() == 0:</code></span></label>
+<label class="ci-opt" data-qid="22" data-oi="2"><input type="radio" name="q22" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>if btn == True:</code></span></label>
+<label class="ci-opt" data-qid="22" data-oi="3"><input type="radio" name="q22" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>if btn.HIGH():</code></span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-23"><p class="ci-qtext"><span class="ci-num">Q23.</span> What does the <code>not</code> operator do in Python?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="23" data-oi="0"><input type="radio" name="q23" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Checks equality between two values</span></label>
+<label class="ci-opt" data-qid="23" data-oi="1"><input type="radio" name="q23" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Reverses a boolean value (True → False, False → True)</span></label>
+<label class="ci-opt" data-qid="23" data-oi="2"><input type="radio" name="q23" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Ends a loop early</span></label>
+<label class="ci-opt" data-qid="23" data-oi="3"><input type="radio" name="q23" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Imports a module</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-24"><p class="ci-qtext"><span class="ci-num">Q24.</span> In Python, <code>and</code> in a condition means:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="24" data-oi="0"><input type="radio" name="q24" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">At least one condition must be True</span></label>
+<label class="ci-opt" data-qid="24" data-oi="1"><input type="radio" name="q24" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Both conditions must be True for the whole expression to be True</span></label>
+<label class="ci-opt" data-qid="24" data-oi="2"><input type="radio" name="q24" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Neither condition can be True</span></label>
+<label class="ci-opt" data-qid="24" data-oi="3"><input type="radio" name="q24" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">It negates the first condition only</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 8 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 7 · Loops &amp; Counters</h3>
+
+<div class="ci-q" id="ciq-25"><p class="ci-qtext"><span class="ci-num">Q25.</span> How many times does the body of <code>for i in range(5):</code> run?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="25" data-oi="0"><input type="radio" name="q25" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">4 times</span></label>
+<label class="ci-opt" data-qid="25" data-oi="1"><input type="radio" name="q25" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">5 times</span></label>
+<label class="ci-opt" data-qid="25" data-oi="2"><input type="radio" name="q25" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">6 times</span></label>
+<label class="ci-opt" data-qid="25" data-oi="3"><input type="radio" name="q25" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">It runs forever</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-26"><p class="ci-qtext"><span class="ci-num">Q26.</span> <code>break</code> inside a <code>while True:</code> loop:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="26" data-oi="0"><input type="radio" name="q26" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Pauses the loop for 1 second</span></label>
+<label class="ci-opt" data-qid="26" data-oi="1"><input type="radio" name="q26" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Restarts the loop from the beginning</span></label>
+<label class="ci-opt" data-qid="26" data-oi="2"><input type="radio" name="q26" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Exits the loop immediately</span></label>
+<label class="ci-opt" data-qid="26" data-oi="3"><input type="radio" name="q26" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Causes a SyntaxError</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-27"><p class="ci-qtext"><span class="ci-num">Q27.</span> To count how many times a button is pressed, you should:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="27" data-oi="0"><input type="radio" name="q27" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Use a fixed <code>range()</code> number</span></label>
+<label class="ci-opt" data-qid="27" data-oi="1"><input type="radio" name="q27" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Connect a second button as a counter</span></label>
+<label class="ci-opt" data-qid="27" data-oi="2"><input type="radio" name="q27" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Use <code>time.sleep()</code> per press</span></label>
+<label class="ci-opt" data-qid="27" data-oi="3"><input type="radio" name="q27" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Increment a counter variable each time the button transitions from released to pressed</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 9 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 8 · Sensors &amp; ADC</h3>
+
+<div class="ci-q" id="ciq-28"><p class="ci-qtext"><span class="ci-num">Q28.</span> ADC stands for:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="28" data-oi="0"><input type="radio" name="q28" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Automatic Digital Control</span></label>
+<label class="ci-opt" data-qid="28" data-oi="1"><input type="radio" name="q28" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Applied Data Circuit</span></label>
+<label class="ci-opt" data-qid="28" data-oi="2"><input type="radio" name="q28" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Array Display Component</span></label>
+<label class="ci-opt" data-qid="28" data-oi="3"><input type="radio" name="q28" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Analog-to-Digital Converter</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-29"><p class="ci-qtext"><span class="ci-num">Q29.</span> Which Raspberry Pi Pico pins support ADC (analog) readings?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="29" data-oi="0"><input type="radio" name="q29" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Any GP pin on the board</span></label>
+<label class="ci-opt" data-qid="29" data-oi="1"><input type="radio" name="q29" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Only GP0</span></label>
+<label class="ci-opt" data-qid="29" data-oi="2"><input type="radio" name="q29" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">ADC-capable pins such as GP26, GP27, and GP28</span></label>
+<label class="ci-opt" data-qid="29" data-oi="3"><input type="radio" name="q29" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">The USB data pins</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-30"><p class="ci-qtext"><span class="ci-num">Q30.</span> <code>adc.read_u16()</code> returns values in what range?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="30" data-oi="0"><input type="radio" name="q30" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">0 to 100</span></label>
+<label class="ci-opt" data-qid="30" data-oi="1"><input type="radio" name="q30" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">0 to 1023</span></label>
+<label class="ci-opt" data-qid="30" data-oi="2"><input type="radio" name="q30" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">0 to 3.3</span></label>
+<label class="ci-opt" data-qid="30" data-oi="3"><input type="radio" name="q30" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">0 to 65535</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-31"><p class="ci-qtext"><span class="ci-num">Q31.</span> To convert a raw ADC reading <code>v</code> to volts (3.3 V reference), you calculate:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="31" data-oi="0"><input type="radio" name="q31" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>v * 3.3</code></span></label>
+<label class="ci-opt" data-qid="31" data-oi="1"><input type="radio" name="q31" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>v / 65535 * 3.3</code></span></label>
+<label class="ci-opt" data-qid="31" data-oi="2"><input type="radio" name="q31" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>v - 1024</code></span></label>
+<label class="ci-opt" data-qid="31" data-oi="3"><input type="radio" name="q31" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>v / 1023</code></span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 10 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 9 · OLED &amp; I2C</h3>
+
+<div class="ci-q" id="ciq-32"><p class="ci-qtext"><span class="ci-num">Q32.</span> OLED displays connected to Raspberry Pi Pico commonly use which protocol?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="32" data-oi="0"><input type="radio" name="q32" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">SPI</span></label>
+<label class="ci-opt" data-qid="32" data-oi="1"><input type="radio" name="q32" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">I2C</span></label>
+<label class="ci-opt" data-qid="32" data-oi="2"><input type="radio" name="q32" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">UART</span></label>
+<label class="ci-opt" data-qid="32" data-oi="3"><input type="radio" name="q32" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">PWM</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-33"><p class="ci-qtext"><span class="ci-num">Q33.</span> In I2C communication, what does the <code>SDA</code> line carry?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="33" data-oi="0"><input type="radio" name="q33" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Clock signal</span></label>
+<label class="ci-opt" data-qid="33" data-oi="1"><input type="radio" name="q33" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Power supply</span></label>
+<label class="ci-opt" data-qid="33" data-oi="2"><input type="radio" name="q33" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Data signal</span></label>
+<label class="ci-opt" data-qid="33" data-oi="3"><input type="radio" name="q33" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Ground reference</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-34"><p class="ci-qtext"><span class="ci-num">Q34.</span> To display "Hello" on an OLED in MicroPython, the typical sequence is:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="34" data-oi="0"><input type="radio" name="q34" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>oled.print("Hello")</code></span></label>
+<label class="ci-opt" data-qid="34" data-oi="1"><input type="radio" name="q34" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>oled.send("Hello"); oled.update()</code></span></label>
+<label class="ci-opt" data-qid="34" data-oi="2"><input type="radio" name="q34" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>display.write("Hello")</code></span></label>
+<label class="ci-opt" data-qid="34" data-oi="3"><input type="radio" name="q34" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>oled.text("Hello", 0, 0); oled.show()</code></span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-35"><p class="ci-qtext"><span class="ci-num">Q35.</span> What does <code>oled.fill(0)</code> do?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="35" data-oi="0"><input type="radio" name="q35" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Sets the display brightness to 0%</span></label>
+<label class="ci-opt" data-qid="35" data-oi="1"><input type="radio" name="q35" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Clears the display (fills with black)</span></label>
+<label class="ci-opt" data-qid="35" data-oi="2"><input type="radio" name="q35" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Draws a filled rectangle on screen</span></label>
+<label class="ci-opt" data-qid="35" data-oi="3"><input type="radio" name="q35" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Sets the foreground color to black</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 11 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 10 · Functions</h3>
+
+<div class="ci-q" id="ciq-36"><p class="ci-qtext"><span class="ci-num">Q36.</span> Which keyword defines a function in Python?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="36" data-oi="0"><input type="radio" name="q36" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>func</code></span></label>
+<label class="ci-opt" data-qid="36" data-oi="1"><input type="radio" name="q36" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>function</code></span></label>
+<label class="ci-opt" data-qid="36" data-oi="2"><input type="radio" name="q36" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>define</code></span></label>
+<label class="ci-opt" data-qid="36" data-oi="3"><input type="radio" name="q36" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>def</code></span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-37"><p class="ci-qtext"><span class="ci-num">Q37.</span> What is the purpose of a <code>return</code> statement in a function?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="37" data-oi="0"><input type="radio" name="q37" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Ends the entire program</span></label>
+<label class="ci-opt" data-qid="37" data-oi="1"><input type="radio" name="q37" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Repeats the function from the beginning</span></label>
+<label class="ci-opt" data-qid="37" data-oi="2"><input type="radio" name="q37" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Sends a value back to the caller</span></label>
+<label class="ci-opt" data-qid="37" data-oi="3"><input type="radio" name="q37" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Prints a value to the shell</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-38"><p class="ci-qtext"><span class="ci-num">Q38.</span> Parameters in a function definition are:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="38" data-oi="0"><input type="radio" name="q38" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Constants that never change inside the function</span></label>
+<label class="ci-opt" data-qid="38" data-oi="1"><input type="radio" name="q38" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Names of other functions being called</span></label>
+<label class="ci-opt" data-qid="38" data-oi="2"><input type="radio" name="q38" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Values the function sends OUT to the caller</span></label>
+<label class="ci-opt" data-qid="38" data-oi="3"><input type="radio" name="q38" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Variables the function receives as input</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-39"><p class="ci-qtext"><span class="ci-num">Q39.</span> Calling a function that has no <code>return</code> statement gives back:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="39" data-oi="0"><input type="radio" name="q39" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">A <code>SyntaxError</code></span></label>
+<label class="ci-opt" data-qid="39" data-oi="1"><input type="radio" name="q39" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>None</code></span></label>
+<label class="ci-opt" data-qid="39" data-oi="2"><input type="radio" name="q39" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>0</code></span></label>
+<label class="ci-opt" data-qid="39" data-oi="3"><input type="radio" name="q39" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">An infinite loop</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 12 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 11 · Classes &amp; OOP</h3>
+
+<div class="ci-q" id="ciq-40"><p class="ci-qtext"><span class="ci-num">Q40.</span> Which keyword creates a new class in Python?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="40" data-oi="0"><input type="radio" name="q40" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>object</code></span></label>
+<label class="ci-opt" data-qid="40" data-oi="1"><input type="radio" name="q40" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>type</code></span></label>
+<label class="ci-opt" data-qid="40" data-oi="2"><input type="radio" name="q40" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>def</code></span></label>
+<label class="ci-opt" data-qid="40" data-oi="3"><input type="radio" name="q40" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>class</code></span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-41"><p class="ci-qtext"><span class="ci-num">Q41.</span> In a class, what does <code>__init__</code> do?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="41" data-oi="0"><input type="radio" name="q41" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Deletes the object when it is no longer needed</span></label>
+<label class="ci-opt" data-qid="41" data-oi="1"><input type="radio" name="q41" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Ends the class definition</span></label>
+<label class="ci-opt" data-qid="41" data-oi="2"><input type="radio" name="q41" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Is called when the object is printed</span></label>
+<label class="ci-opt" data-qid="41" data-oi="3"><input type="radio" name="q41" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Initializes the object's attributes when it is created</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-42"><p class="ci-qtext"><span class="ci-num">Q42.</span> <code>self</code> in a class method refers to:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="42" data-oi="0"><input type="radio" name="q42" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">The class itself</span></label>
+<label class="ci-opt" data-qid="42" data-oi="1"><input type="radio" name="q42" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">The module containing the class</span></label>
+<label class="ci-opt" data-qid="42" data-oi="2"><input type="radio" name="q42" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">The parent class</span></label>
+<label class="ci-opt" data-qid="42" data-oi="3"><input type="radio" name="q42" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">The specific instance (object) the method was called on</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-43"><p class="ci-qtext"><span class="ci-num">Q43.</span> To create an instance of class <code>Sensor</code>, you write:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="43" data-oi="0"><input type="radio" name="q43" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>s = new Sensor()</code></span></label>
+<label class="ci-opt" data-qid="43" data-oi="1"><input type="radio" name="q43" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>s = Sensor.create()</code></span></label>
+<label class="ci-opt" data-qid="43" data-oi="2"><input type="radio" name="q43" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>s = object(Sensor)</code></span></label>
+<label class="ci-opt" data-qid="43" data-oi="3"><input type="radio" name="q43" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>s = Sensor()</code></span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 13 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 12 · WiFi &amp; Network</h3>
+
+<div class="ci-q" id="ciq-44"><p class="ci-qtext"><span class="ci-num">Q44.</span> Which MicroPython module is used to connect Raspberry Pi Pico W to WiFi?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="44" data-oi="0"><input type="radio" name="q44" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text"><code>wifi</code></span></label>
+<label class="ci-opt" data-qid="44" data-oi="1"><input type="radio" name="q44" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text"><code>network</code></span></label>
+<label class="ci-opt" data-qid="44" data-oi="2"><input type="radio" name="q44" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text"><code>wireless</code></span></label>
+<label class="ci-opt" data-qid="44" data-oi="3"><input type="radio" name="q44" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text"><code>internet</code></span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-45"><p class="ci-qtext"><span class="ci-num">Q45.</span> What does <code>wlan.connect(ssid, password)</code> do?</p><div class="ci-opts">
+<label class="ci-opt" data-qid="45" data-oi="0"><input type="radio" name="q45" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Creates a new WiFi access point</span></label>
+<label class="ci-opt" data-qid="45" data-oi="1"><input type="radio" name="q45" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Tests whether WiFi hardware is available</span></label>
+<label class="ci-opt" data-qid="45" data-oi="2"><input type="radio" name="q45" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Initiates a connection to the specified WiFi network</span></label>
+<label class="ci-opt" data-qid="45" data-oi="3"><input type="radio" name="q45" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Disconnects from the current network</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-46"><p class="ci-qtext"><span class="ci-num">Q46.</span> <code>wlan.isconnected()</code> returns <code>True</code> when:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="46" data-oi="0"><input type="radio" name="q46" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">The board has power</span></label>
+<label class="ci-opt" data-qid="46" data-oi="1"><input type="radio" name="q46" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">The WiFi chip is initialized but not yet joined</span></label>
+<label class="ci-opt" data-qid="46" data-oi="2"><input type="radio" name="q46" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">The board is successfully connected to the network</span></label>
+<label class="ci-opt" data-qid="46" data-oi="3"><input type="radio" name="q46" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">The board can see the access point but has not joined</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-47"><p class="ci-qtext"><span class="ci-num">Q47.</span> <code>urequests.post(url, json=data)</code> in MicroPython:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="47" data-oi="0"><input type="radio" name="q47" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Opens a web page in a browser</span></label>
+<label class="ci-opt" data-qid="47" data-oi="1"><input type="radio" name="q47" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Sends data as a JSON HTTP POST request to the given URL</span></label>
+<label class="ci-opt" data-qid="47" data-oi="2"><input type="radio" name="q47" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Receives data from a remote server</span></label>
+<label class="ci-opt" data-qid="47" data-oi="3"><input type="radio" name="q47" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Creates a local HTTP server on the Pico</span></label>
+</div></div>
+</div>
+
+<!-- ═ SECTION 14 ═ -->
+<div class="ci-section">
+<h3 class="ci-sec-head">Act 13 · IoT Dashboard</h3>
+
+<div class="ci-q" id="ciq-48"><p class="ci-qtext"><span class="ci-num">Q48.</span> MQTT stands for:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="48" data-oi="0"><input type="radio" name="q48" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">Measured Queue Transmission Technology</span></label>
+<label class="ci-opt" data-qid="48" data-oi="1"><input type="radio" name="q48" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">Machine Query Transfer Tool</span></label>
+<label class="ci-opt" data-qid="48" data-oi="2"><input type="radio" name="q48" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">Message Queuing Telemetry Transport</span></label>
+<label class="ci-opt" data-qid="48" data-oi="3"><input type="radio" name="q48" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">Modular Queue and Telemetry Transfer</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-49"><p class="ci-qtext"><span class="ci-num">Q49.</span> In an MQTT setup, the "broker" is:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="49" data-oi="0"><input type="radio" name="q49" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">The sensor device that reads data</span></label>
+<label class="ci-opt" data-qid="49" data-oi="1"><input type="radio" name="q49" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">The dashboard that displays data</span></label>
+<label class="ci-opt" data-qid="49" data-oi="2"><input type="radio" name="q49" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">A server that routes messages between publishers and subscribers</span></label>
+<label class="ci-opt" data-qid="49" data-oi="3"><input type="radio" name="q49" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">The Raspberry Pi Pico itself</span></label>
+</div></div>
+
+<div class="ci-q" id="ciq-50"><p class="ci-qtext"><span class="ci-num">Q50.</span> When sending sensor data to a live IoT dashboard, the Pico acts as:</p><div class="ci-opts">
+<label class="ci-opt" data-qid="50" data-oi="0"><input type="radio" name="q50" value="0"> <span class="ci-letter">A</span> <span class="ci-opt-text">A subscriber that receives messages from the cloud</span></label>
+<label class="ci-opt" data-qid="50" data-oi="1"><input type="radio" name="q50" value="1"> <span class="ci-letter">B</span> <span class="ci-opt-text">A broker that routes messages between devices</span></label>
+<label class="ci-opt" data-qid="50" data-oi="2"><input type="radio" name="q50" value="2"> <span class="ci-letter">C</span> <span class="ci-opt-text">A publisher that sends sensor readings to a topic</span></label>
+<label class="ci-opt" data-qid="50" data-oi="3"><input type="radio" name="q50" value="3"> <span class="ci-letter">D</span> <span class="ci-opt-text">An API server that waits for requests</span></label>
+</div></div>
+</div>
+
+    <!-- ═ SUBMIT ═ -->
+    <div class="ci-submit-wrap">
+      <div class="ci-notice" id="ci-notice">⚠ Please answer all 50 questions before submitting.</div>
+      <button class="ci-btn" id="ci-submit-btn" onclick="ciSubmit()">Submit Quiz →</button>
+    </div>
+  </div>
+
+  <!-- ═ RESULTS ═ -->
+  <div id="ci-results">
+    <div class="ci-score-box">
+      <div class="ci-score-big" id="ci-score-big">—</div>
+      <div class="ci-score-label">Quiz Score (out of 50)</div>
+      <div style="margin-top:.6rem;font-size:.85rem;opacity:.8" id="ci-score-pct"></div>
+    </div>
+
+    <h3 style="margin:1.5rem 0 .5rem">Score by Activity</h3>
+    <div class="ci-sec-results" id="ci-sec-results"></div>
+
+    <p style="font-size:.82rem;color:rgba(255,255,255,.45);margin-top:1.5rem">
+      Your answers have been recorded. You may review the correct answers below — correct options are highlighted in green.
+    </p>
+    <div class="ci-submit-wrap">
+      <button class="ci-review-btn" onclick="ciToggleReview()">📋 Show / Hide Answer Review</button>
+    </div>
+    <div id="ci-review-area" style="display:none"></div>
+  </div>
+
+</div></main>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="wrap">
+    <p><strong>See &middot; Think &middot; Explore &middot; Marvel</strong><br>UMPSA STEM LAB</p>
+    <p style="display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap;margin-top:.75rem;">
+      <span style="font-size:.78rem;opacity:.6;">&copy; 2026 UMPSA STEM Lab Engineering Education</span>
+      <a href="https://ee.ump.edu.my/hazlina/#research" target="_blank" rel="noopener" title="Research page" style="width:30px;height:30px;border-radius:50%;background:rgba(2,173,165,.18);border:1.5px solid rgba(2,173,165,.45);display:inline-flex;align-items:center;justify-content:center;color:#02ADA5;flex-shrink:0;" onmouseover="this.style.background='rgba(2,173,165,.35)'" onmouseout="this.style.background='rgba(2,173,165,.18)'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </a>
+      <a href="mailto:hazlina@umpsa.edu.my" title="Email" style="width:30px;height:30px;border-radius:50%;background:rgba(2,173,165,.18);border:1.5px solid rgba(2,173,165,.45);display:inline-flex;align-items:center;justify-content:center;color:#02ADA5;flex-shrink:0;" onmouseover="this.style.background='rgba(2,173,165,.35)'" onmouseout="this.style.background='rgba(2,173,165,.18)'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </a>
+    </p>
+  </div>
+</footer>
+
+<script src="metacog.js"></script>
+<script>
+/*
+ * IMPORTANT — GAS route required:
+ * Add the following case to your lilex_lms.gs doPost() handler so this quiz
+ * routes to the new "Quiz" spreadsheet tab:
+ *
+ *   else if (data.event === 'quiz_submit') {
+ *     upsert(ss, 'Quiz', data.student_matric || '', data);
+ *   }
+ *
+ * Then create the "Quiz" tab via setupTabs() or manually.
+ */
+(function(){
+  var LMS_KEY   = 'lilex_profile';
+  var LMS_KEY2  = 'lilex_lms_student';   // fallback key
+  var TEST_KEY  = 'lilex_quiz';
+  var GAS_URL   = 'https://script.google.com/macros/s/AKfycbwEKS3VdUL8CaenRJ80wQ7ynRGE2lUNMdNs9BR5iqfMsD_rsu18e17t5JblEiuLP2RM/exec';
+  var GAS_EVT   = 'quiz_submit';
+  var MCQ_TOTAL = 50;
+
+  /* ── Correct answers (0-indexed option position) ── */
+  var ANSWERS = {
+    "1":1,"2":2,"3":1,"4":2,
+    "5":1,"6":1,"7":2,"8":3,
+    "9":2,"10":1,"11":2,
+    "12":2,"13":2,"14":1,
+    "15":1,"16":0,"17":1,"18":1,
+    "19":2,"20":1,"21":1,
+    "22":1,"23":1,"24":1,
+    "25":1,"26":2,"27":3,
+    "28":3,"29":2,"30":3,"31":1,
+    "32":1,"33":2,"34":3,"35":1,
+    "36":3,"37":2,"38":3,"39":1,
+    "40":3,"41":3,"42":3,"43":3,
+    "44":1,"45":2,"46":2,"47":1,
+    "48":2,"49":2,"50":2
+  };
+
+  /* ── Section labels (HTML-encoded for display) ── */
+  var SEC_LABELS = {
+    "1":"Act 0 &middot; Getting Started","2":"Act 0 &middot; Getting Started",
+    "3":"Act 0 &middot; Getting Started","4":"Act 0 &middot; Getting Started",
+    "5":"Act 1 &middot; LED Output","6":"Act 1 &middot; LED Output",
+    "7":"Act 1 &middot; LED Output","8":"Act 1 &middot; LED Output",
+    "9":"Act 2 &middot; LED Blink","10":"Act 2 &middot; LED Blink","11":"Act 2 &middot; LED Blink",
+    "12":"Act 3 &middot; Multiple LEDs","13":"Act 3 &middot; Multiple LEDs","14":"Act 3 &middot; Multiple LEDs",
+    "15":"Act 4 &middot; Digital Input","16":"Act 4 &middot; Digital Input",
+    "17":"Act 4 &middot; Digital Input","18":"Act 4 &middot; Digital Input",
+    "19":"Act 5 &middot; Making Decisions","20":"Act 5 &middot; Making Decisions","21":"Act 5 &middot; Making Decisions",
+    "22":"Act 6 &middot; And, Or, Not","23":"Act 6 &middot; And, Or, Not","24":"Act 6 &middot; And, Or, Not",
+    "25":"Act 7 &middot; Loops &amp; Counters","26":"Act 7 &middot; Loops &amp; Counters","27":"Act 7 &middot; Loops &amp; Counters",
+    "28":"Act 8 &middot; Sensors &amp; ADC","29":"Act 8 &middot; Sensors &amp; ADC",
+    "30":"Act 8 &middot; Sensors &amp; ADC","31":"Act 8 &middot; Sensors &amp; ADC",
+    "32":"Act 9 &middot; OLED &amp; I2C","33":"Act 9 &middot; OLED &amp; I2C",
+    "34":"Act 9 &middot; OLED &amp; I2C","35":"Act 9 &middot; OLED &amp; I2C",
+    "36":"Act 10 &middot; Functions","37":"Act 10 &middot; Functions",
+    "38":"Act 10 &middot; Functions","39":"Act 10 &middot; Functions",
+    "40":"Act 11 &middot; Classes &amp; OOP","41":"Act 11 &middot; Classes &amp; OOP",
+    "42":"Act 11 &middot; Classes &amp; OOP","43":"Act 11 &middot; Classes &amp; OOP",
+    "44":"Act 12 &middot; WiFi &amp; Network","45":"Act 12 &middot; WiFi &amp; Network",
+    "46":"Act 12 &middot; WiFi &amp; Network","47":"Act 12 &middot; WiFi &amp; Network",
+    "48":"Act 13 &middot; IoT Dashboard","49":"Act 13 &middot; IoT Dashboard","50":"Act 13 &middot; IoT Dashboard"
+  };
+
+  /* ── Load student profile ── */
+  var student = null;
+  try { student = JSON.parse(localStorage.getItem(LMS_KEY)||'null'); } catch(e){}
+  if (!student || !student.name) {
+    try { student = JSON.parse(localStorage.getItem(LMS_KEY2)||'null'); } catch(e){}
+  }
+  if (!student || !student.name) {
+    document.getElementById('ci-noreg').style.display = 'block';
+    document.getElementById('ci-form').style.display  = 'none';
+  }
+
+  /* ── Active student chip ── */
+  (function(){
+    if (!student || !student.name) return;
+    var chip   = document.getElementById('activeStudentChip');
+    var avatar = document.getElementById('chipAvatar');
+    var nameEl = document.getElementById('chipName');
+    if (chip) {
+      avatar.textContent = student.name.charAt(0).toUpperCase();
+      nameEl.textContent = student.name + (student.matric ? ' · ' + student.matric : '');
+      chip.style.display = 'flex';
+    }
+  })();
+
+  /* ── Restore saved state / lock if already submitted ── */
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(TEST_KEY)||'null'); } catch(e){}
+  if (saved && saved.submitted) {
+    ciShowResults(saved);
+    return;
+  }
+  if (saved && saved.draft) {
+    var d = saved.draft;
+    Object.keys(d.mcq||{}).forEach(function(qid) {
+      var inp = document.querySelector('input[name="q'+qid+'"][value="'+d.mcq[qid]+'"]');
+      if (inp) { inp.checked = true; markSelected(inp); }
+    });
+    updateProgress();
+  }
+
+  /* ── MCQ option clicks ── */
+  document.querySelectorAll('.ci-opt').forEach(function(label) {
+    label.addEventListener('click', function() {
+      var inp = label.querySelector('input[type=radio]');
+      if (!inp || inp.disabled) return;
+      inp.checked = true;
+      markSelected(inp);
+      saveDraft();
+      updateProgress();
+    });
+  });
+
+  function markSelected(inp) {
+    var name = inp.getAttribute('name');
+    document.querySelectorAll('input[name="'+name+'"]').forEach(function(r) {
+      r.closest('.ci-opt').classList.remove('ci-sel');
+    });
+    inp.closest('.ci-opt').classList.add('ci-sel');
+    var qid = name.replace('q','');
+    var el  = document.getElementById('ciq-'+qid);
+    if (el) el.classList.add('ci-answered');
+  }
+
+  /* ── Draft save ── */
+  function saveDraft() {
+    var mcq = {};
+    document.querySelectorAll('.ci-opts input[type=radio]:checked').forEach(function(r) {
+      mcq[r.getAttribute('name').replace('q','')] = parseInt(r.value);
+    });
+    try { localStorage.setItem(TEST_KEY, JSON.stringify({draft:{mcq:mcq}})); } catch(e){}
+  }
+
+  /* ── Progress bar ── */
+  function updateProgress() {
+    var n   = document.querySelectorAll('.ci-opts input[type=radio]:checked').length;
+    var pct = (n / MCQ_TOTAL * 100).toFixed(0);
+    document.getElementById('ci-prog-fill').style.width = pct + '%';
+    document.getElementById('ci-prog-txt').textContent  = n + ' / ' + MCQ_TOTAL + ' questions answered';
+  }
+
+  /* ── SUBMIT ── */
+  window.ciSubmit = function() {
+    var answered = document.querySelectorAll('.ci-opts input[type=radio]:checked').length;
+    if (answered < MCQ_TOTAL) {
+      document.getElementById('ci-notice').style.display = 'block';
+      for (var id = 1; id <= MCQ_TOTAL; id++) {
+        if (!document.querySelector('input[name="q'+id+'"]:checked')) {
+          var el = document.getElementById('ciq-'+id);
+          if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); }
+          break;
+        }
+      }
+      return;
+    }
+    document.getElementById('ci-notice').style.display = 'none';
+    document.getElementById('ci-submit-btn').disabled = true;
+    document.getElementById('ci-submit-btn').textContent = 'Scoring…';
+
+    /* Collect & score */
+    var mcqResp = {}, score = 0, secScores = {}, secTotals = {};
+    document.querySelectorAll('.ci-opts input[type=radio]:checked').forEach(function(r) {
+      var qid    = r.getAttribute('name').replace('q','');
+      var chosen = parseInt(r.value);
+      var correct = ANSWERS[qid];
+      var sec     = SEC_LABELS[qid];
+      mcqResp[qid] = chosen;
+      secTotals[sec] = (secTotals[sec]||0) + 1;
+      if (chosen === correct) { score++; secScores[sec] = (secScores[sec]||0) + 1; }
+    });
+
+    var result = {
+      submitted: true,
+      ts: Date.now(),
+      score: score,
+      total: MCQ_TOTAL,
+      pct: Math.round(score / MCQ_TOTAL * 100),
+      mcq_responses: mcqResp,
+      sec_scores: secScores,
+      sec_totals: secTotals,
+      student_name:   student && student.name   || '',
+      student_matric: student && student.matric || ''
+    };
+    try { localStorage.setItem(TEST_KEY, JSON.stringify(result)); } catch(e){}
+
+    /* POST to GAS (fire-and-forget) */
+    if (GAS_URL) {
+      var payload = Object.assign({event: GAS_EVT}, result, {student: student});
+      fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      }).catch(function(){});
+    }
+
+    ciShowResults(result);
+  };
+
+  /* ── Show results ── */
+  function ciShowResults(result) {
+    document.getElementById('ci-form').style.display    = 'none';
+    document.getElementById('ci-results').style.display = 'block';
+    document.getElementById('ci-score-big').textContent = result.score + ' / ' + result.total;
+    document.getElementById('ci-score-pct').textContent = result.pct + '% correct';
+
+    /* Section breakdown */
+    var html = '';
+    var secs = result.sec_totals || {};
+    Object.keys(secs).forEach(function(sec) {
+      var got = (result.sec_scores && result.sec_scores[sec]) || 0;
+      var tot = secs[sec] || 1;
+      var p   = Math.round(got / tot * 100);
+      html += '<div class="ci-sec-row">'
+        + '<span class="ci-sec-row-name">' + sec + '</span>'
+        + '<div class="ci-sec-bar"><div class="ci-sec-bar-fill" style="width:' + p + '%"></div></div>'
+        + '<span class="ci-sec-row-score">' + got + '/' + tot + '</span></div>';
+    });
+    document.getElementById('ci-sec-results').innerHTML = html;
+
+    /* Lock radios & show correct/wrong */
+    document.querySelectorAll('.ci-opts input[type=radio]').forEach(function(r){r.disabled = true;});
+
+    var resp = result.mcq_responses || {};
+    Object.keys(ANSWERS).forEach(function(qid) {
+      var correct = ANSWERS[qid];
+      var chosen  = resp[qid] !== undefined ? resp[qid] : -1;
+      document.querySelectorAll('.ci-opt[data-qid="'+qid+'"]').forEach(function(label) {
+        var oi = parseInt(label.getAttribute('data-oi'));
+        label.classList.remove('ci-sel');
+        if (oi === correct) label.classList.add('ci-correct-show');
+        else if (oi === chosen) label.classList.add('ci-wrong-show');
+      });
+      if (chosen !== correct) {
+        var qEl = document.getElementById('ciq-'+qid);
+        if (qEl) qEl.classList.add('ci-wrong-mark');
+      }
+    });
+  }
+
+  window.ciToggleReview = function() {
+    var rev  = document.getElementById('ci-review-area');
+    var form = document.getElementById('ci-form');
+    if (rev.style.display === 'none') {
+      rev.style.display = 'block';
+      form.style.display = 'block';
+    } else {
+      rev.style.display = 'none';
+    }
+  };
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
