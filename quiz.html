@@ -611,6 +611,14 @@ else:
   </div>
 </footer>
 
+<script>
+/* mcEditProfile — called by the student chip Edit button */
+function mcEditProfile() {
+  var ov = document.getElementById('quiz-reg-overlay');
+  if (ov) { ov.style.display = 'flex'; }
+}
+</script>
+
 <!-- Registration modal (shown when no localStorage profile found) -->
 <div id="quiz-reg-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,30,30,.78);align-items:center;justify-content:center;padding:1rem;">
   <div style="background:#0b1420;border:1.5px solid rgba(2,173,165,.35);border-radius:14px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.5);">
@@ -696,10 +704,8 @@ else:
   if (!student || !student.name) {
     try { student = JSON.parse(localStorage.getItem(LMS_KEY2)||'null'); } catch(e){}
   }
-  if (!student || !student.name) {
-    var ov = document.getElementById('quiz-reg-overlay');
-    if (ov) ov.style.display = 'flex';
-    /* Save registration and reload */
+  /* Save registration and reload — attached always (used by both first-time and Edit) */
+  (function(){
     var btn = document.getElementById('qr-save-btn');
     if (btn) btn.addEventListener('click', function() {
       var name = (document.getElementById('qr-name').value||'').trim();
@@ -728,6 +734,11 @@ else:
       localStorage.setItem(LMS_KEY2, JSON.stringify(profile));
       location.reload();
     });
+  })();
+
+  if (!student || !student.name) {
+    var ov = document.getElementById('quiz-reg-overlay');
+    if (ov) ov.style.display = 'flex';
   }
 
   /* ── Active student chip ── */
