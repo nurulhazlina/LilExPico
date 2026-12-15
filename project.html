@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Project: IoT Monitoring System | LilEx5 Pico IoT Module</title>
+<meta name="description" content="DRE2213 final project: build an IoT monitoring system on the LilEx5 Pico board, request a project title, and see which group is doing which title.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%2302ADA5'/%3E%3C/svg%3E">
+<style>
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.fact{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.fact small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.fact b{display:block;font-size:18px;margin-top:2px}
+.comp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.comp div{border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:0 0 12px 12px;padding:14px 16px}
+.comp div:nth-child(2){border-top-color:var(--blue)}
+.comp div:nth-child(3){border-top-color:var(--orange)}
+.comp b{display:block;font-size:16px;margin-bottom:4px}
+.comp p{margin:0;color:var(--muted);font-size:14.5px}
+figure.sys{margin:18px 0 6px;text-align:center}
+figure.sys img{max-width:100%;width:620px;border:1px solid var(--line);border-radius:12px;background:#fff}
+figure.sys figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
+.titles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tcard.full{opacity:.72}
+.tcard .top{display:flex;gap:10px;align-items:flex-start}
+.tcard .n{flex:0 0 32px;height:32px;border-radius:9px;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700}
+.tcard h3{margin:0;font-size:15.5px;line-height:1.35}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--muted)}
+.tag.lv-Standard{color:#0B4F4B;background:rgba(2,173,165,.12);border-color:rgba(2,173,165,.35)}
+.tag.lv-Intermediate{color:#0D55A7;background:rgba(13,85,167,.10);border-color:rgba(13,85,167,.3)}
+.tag.lv-Advanced{color:#9a5b00;background:rgba(245,162,29,.15);border-color:rgba(245,162,29,.45)}
+.tag.slot-open{color:#1F7A44;background:rgba(31,157,85,.12);border-color:rgba(31,157,85,.35)}
+.tag.slot-full{color:#C80000;background:rgba(200,0,0,.08);border-color:rgba(200,0,0,.3)}
+.tcard details summary{cursor:pointer;font-size:13.5px;color:var(--teal);font-weight:600}
+.tcard ol{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted);margin-top:10px}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:12px}
+form .row3{display:grid;grid-template-columns:28px 1fr 1fr;gap:8px 12px;align-items:center;margin-bottom:8px}
+form label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+form input,form select,form textarea{width:100%;font:inherit;font-size:15px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+form input:focus,form select:focus,form textarea:focus{outline:2px solid rgba(2,173,165,.45);border-color:var(--teal)}
+form .mnum{font-weight:700;color:var(--teal);text-align:center}
+form .err{color:var(--red);font-size:13px;min-height:18px;margin:4px 0 0}
+form .field-err{border-color:var(--red)!important}
+.own{display:none;margin-bottom:12px}
+.own.show{display:block}
+.okbox{display:none;border:1px solid rgba(31,157,85,.4);background:rgba(31,157,85,.08);border-radius:10px;padding:14px 16px;margin-top:12px}
+.okbox.show{display:block}
+.boardhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.boardhead .when{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.pill.Approved{background:rgba(31,157,85,.14);color:#1F7A44}
+.pill.Pending{background:rgba(245,162,29,.18);color:#8a5200}
+.pill.Rejected{background:rgba(200,0,0,.10);color:#A30000}
+.alloc td.t{font-weight:600;width:34%}
+.alloc td .grp{margin-bottom:8px}
+.alloc td .grp:last-child{margin-bottom:0}
+.alloc td .grp b{font-size:14.5px}
+.alloc td .grp small{display:block;color:var(--muted);font-size:13px}
+.alloc .free{color:var(--muted);font-style:italic;font-size:14px}
+.ctag{font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:4px;background:rgba(13,85,167,.10);color:#0D55A7}
+.ctag.BTE1522{background:rgba(245,162,29,.16);color:#8a5200}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.filt button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.filt button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.boardmsg{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14.5px}
+@media(max-width:760px){.facts{grid-template-columns:1fr 1fr}.comp,.titles,form .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="chev"><span>See</span><span>Think</span><span>Explore</span><span>Marvel</span></div>
+
+<nav class="sitenav"><div class="wrap">
+  <a class="brand" href="index.html">LilEx5 <span>Pico IoT Module</span></a>
+  <a class="nl" href="index.html">Home</a>
+  <details class="navsel">
+    <summary>Activities</summary>
+    <div class="navmenu" role="menu">
+      <a href="activity-0.html"><b>Activity 0</b>: Getting Started</a>
+      <a href="activity-1.html"><b>Activity 1</b>: Light Up an LED</a>
+      <a href="activity-2.html"><b>Activity 2</b>: Make an LED Blink</a>
+      <a href="activity-3.html"><b>Activity 3</b>: Digital Output &amp; Servo</a>
+      <a href="activity-4.html"><b>Activity 4</b>: Digital Input</a>
+      <a href="activity-5.html"><b>Activity 5</b>: Making Decisions</a>
+      <a href="activity-6.html"><b>Activity 6</b>: And, Or, Not</a>
+      <a href="activity-7.html"><b>Activity 7</b>: Words on a Screen</a>
+      <a href="activity-8.html"><b>Activity 8</b>: Sensors and Numbers</a>
+      <a href="activity-9.html"><b>Activity 9</b>: Soil Moisture</a>
+      <a href="activity-10.html"><b>Activity 10</b>: Internet and Data</a>
+      <a href="activity-11.html"><b>Activity 11</b>: Control from Anywhere</a>
+      <a href="activity-12.html"><b>Activity 12</b>: Sending Messages by Radio</a>
+      <a href="activity-13.html"><b>Activity 13</b>: Sending Data to a Live Dashboard</a>
+      <a href="project.html" aria-current="page"><b>Final Project</b>: IoT Monitoring System</a>
+    </div>
+  </details>
+  <a class="nl" href="pinout.html">Pin reference</a>
+  <div id="activeStudentChip"><div class="chip-avatar" id="chipAvatar"></div><span class="chip-name" id="chipName"></span></div>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">LilEx5 &middot; Pico IoT Module &middot; Final Project</p>
+    <h1>Final Project: IoT Monitoring System</h1>
+    <p class="sub">Put everything from Activities 1&ndash;13 together. Your group builds a system on the LilEx5
+    board that measures real readings, stores them as data, and shows them on a live dashboard.</p>
+    <div class="hero-cta">
+      <a class="cta" href="#request">&#9998;&nbsp;Request a title</a>
+      <a class="cta alt" href="#board">&#128101; Who is doing what</a>
+      <a class="cta alt" href="#brief">&#128196; Project brief (Word)</a>
+      <a class="cta alt" href="pinout.html">&#128204; Pin reference</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>At a glance</h2>
+  <div class="facts">
+    <div class="fact"><small>Weight</small><b>30%</b></div>
+    <div class="fact"><small>Group size</small><b>3 students</b></div>
+    <div class="fact"><small>Submission</small><b>31 Dec 2026</b></div>
+    <div class="fact"><small>Presentation</small><b>4 Jan 2027</b></div>
+  </div>
+  <p id="brief" style="margin:14px 0 0">&#128196; Download the project brief for your course:
+    <a href="DRE2213-Project-Brief.docx" download><b>DRE2213</b> Programming and Data Structure</a> &middot;
+    <a href="BTE1522-Project-Brief.docx" download><b>BTE1522</b> Innovation (Python)</a></p>
+  <h3 style="margin-top:22px">Your project must show all three competencies</h3>
+  <div class="comp">
+    <div><b>1. Python controls hardware</b><p>MicroPython on the Pico reads the sensors and drives the LEDs, buzzer and OLED.</p></div>
+    <div><b>2. Database</b><p>Timestamped records stored in Google Sheets and/or a <code>.txt</code> / <code>.csv</code> file on the Pico.</p></div>
+    <div><b>3. Monitoring dashboard</b><p>A hosted, live dashboard that shows your data to a user.</p></div>
+  </div>
+</section>
+
+<section id="titles">
+  <h2>Project titles</h2>
+  <p class="lede">Choose one. Each title can be taken by <b>at most 2 groups in total</b>, across DRE2213 and BTE1522. A title shows <b>Full</b> once two groups are approved for it.</p>
+  <div class="titles" id="titleGrid"></div>
+  <p class="note">* Titles 4 and 5: the board has no soil moisture sensor or servo. Use a potentiometer for soil moisture
+  (outer legs to 3V3, header pin 1, and GND, header pin 20; middle leg to GP26, header pin 18) and the three LEDs in place of the servo valve.</p>
+</section>
+
+<section>
+  <h2>Minimum technical requirements</h2>
+  <p class="lede">Every project, whatever the title, must meet all six.</p>
+  <table>
+    <tr><th style="width:70px">No.</th><th>Requirement</th></tr>
+    <tr><td><b>B1</b></td><td><b>Hardware control:</b> read at least 2 sensor values and control at least 2 outputs using threshold logic. Choose the sensors and outputs that suit your project. Show the live status on the OLED.</td></tr>
+    <tr><td><b>B2</b></td><td><b>Data storage:</b> at least 100 timestamped records with clear column headers, in <code>.txt</code> / <code>.csv</code> on the Pico, in Google Sheets, or both.</td></tr>
+    <tr><td><b>B3</b></td><td><b>Data structures:</b> use them on purpose and explain why &mdash; e.g. a ring buffer for a moving average, a dictionary per record, a queue for unsent records.</td></tr>
+    <tr><td><b>B4</b></td><td><b>Data processing:</b> smoothing, rate of change, abnormal-reading detection or summary statistics.</td></tr>
+    <tr><td><b>B5</b></td><td><b>Dashboard:</b> hosted with a working link, showing a trend chart, a live value or gauge, and an alert indicator.</td></tr>
+    <tr><td><b>B6</b></td><td><b>Reliability:</b> handle a failed sensor read, WiFi disconnection or a corrupted log line without crashing.</td></tr>
+  </table>
+  <figure class="sys">
+    <img src="img/project-system-diagram.png" alt="System diagram: sensors feed the Pico main loop (read, process, decide), which drives outputs and saves records to a local log and, through an offline queue, to Google Sheets, which feeds the dashboard." loading="lazy">
+    <figcaption>How the parts of your system connect. Your flowchart should follow this loop.</figcaption>
+  </figure>
+</section>
+
+<section id="request">
+  <h2>Request a project title</h2>
+  <p class="lede">The <b>group leader</b> submits once for the whole group. Your request shows as <b>Pending</b> until your lecturer approves it.
+  To change your request, submit again with the same leader matric number.</p>
+  <form id="reqForm" novalidate>
+    <div class="row">
+      <div><label for="gCourse">Course</label><select id="gCourse"><option value="">Choose your course…</option><option value="DRE2213">DRE2213 Programming and Data Structure</option><option value="BTE1522">BTE1522 Innovation (Python)</option></select></div>
+      <div><label for="gClass">Section / class</label><input id="gClass" maxlength="20" placeholder="e.g. 01"></div>
+    </div>
+    <div style="margin-bottom:12px"><label for="gName">Group name</label><input id="gName" maxlength="40" placeholder="e.g. Team Pico Sense"></div>
+    <label>Group members (member 1 is the group leader)</label>
+    <div class="row3"><span class="mnum">1</span><input id="m1n" placeholder="Full name"><input id="m1m" placeholder="Matric no."></div>
+    <div class="row3"><span class="mnum">2</span><input id="m2n" placeholder="Full name"><input id="m2m" placeholder="Matric no."></div>
+    <div class="row3"><span class="mnum">3</span><input id="m3n" placeholder="Full name"><input id="m3m" placeholder="Matric no."></div>
+    <div class="row" style="margin-top:14px">
+      <div><label for="c1">First choice</label><select id="c1"></select></div>
+      <div><label for="c2">Second choice (backup)</label><select id="c2"></select></div>
+    </div>
+    <div class="own" id="ownBox">
+      <label for="ownT">Your own title</label><input id="ownT" maxlength="120" placeholder="Project title">
+      <label for="ownD" style="margin-top:8px">What will it monitor, and with which sensors and outputs?</label>
+      <textarea id="ownD" rows="3" maxlength="600"></textarea>
+    </div>
+    <button type="submit" class="btn">Submit request</button>
+    <p class="err" id="formErr" role="alert"></p>
+  </form>
+  <div class="okbox" id="okBox" role="status"></div>
+</section>
+
+<section id="board">
+  <div class="boardhead">
+    <h2 style="margin:0">Who is doing which title</h2>
+    <span><span class="when" id="boardWhen"></span> <button class="btn" id="refreshBtn" type="button" style="padding:6px 14px;font-size:14px">Refresh</button></span>
+  </div>
+  <p class="lede" style="margin-top:6px"><span class="pill Approved">Approved</span> confirmed by your lecturer &nbsp;
+  <span class="pill Pending">Pending</span> waiting for approval &nbsp;
+  <span class="pill Rejected">Not approved</span> please choose another title</p>
+  <div class="filt" id="filt"><button type="button" data-c="" class="on">Both courses</button><button type="button" data-c="DRE2213">DRE2213</button><button type="button" data-c="BTE1522">BTE1522</button></div>
+  <div id="boardOut"><div class="boardmsg">Loading the board&hellip;</div></div>
+</section>
+
+<section>
+  <h2>What to submit</h2>
+  <table>
+    <tr><th>Item</th><th>Details</th><th style="width:70px">Marks</th></tr>
+    <tr><td>Working MicroPython code</td><td>All <code>.py</code> files (and <code>.gs</code> if used) plus a sample data log, in one <code>.zip</code>.</td><td>12</td></tr>
+    <tr><td>Monitoring dashboard</td><td>Hosted and live from the board. Link on the report cover page.</td><td>5</td></tr>
+    <tr><td>Flowchart + pseudocode</td><td>In the PDF Executive Report. Both must match your code.</td><td>4</td></tr>
+    <tr><td>Demo video</td><td>YouTube, 3 minutes or less. Link on the report cover page.</td><td>3</td></tr>
+    <tr><td>Executive Report</td><td>PDF, max 8 pages excluding appendices; YouTube and dashboard links on the cover.</td><td>3</td></tr>
+    <tr><td>Prompting log + AI reflection</td><td>Appendix A of the report, plus each member's AI reflection.</td><td>3</td></tr>
+    <tr><td><b>Total</b></td><td></td><td><b>30</b></td></tr>
+  </table>
+  <div class="cal tip"><b>You may use AI for this project</b>
+  From Activities 12&ndash;13 onwards you are encouraged to work with AI tools. Record every prompt in your prompting log,
+  word for word, with what you did with the answer and how you checked it worked. The log is marked on honesty and completeness,
+  not on how much or how little AI you used.</div>
+</section>
+
+<nav class="stepnav" aria-label="Move between pages">
+  <a class="prev" href="activity-13.html"><small>&larr; Previous</small><b>Activity 13: Sending Data to a Live Dashboard</b></a>
+  <a class="next" href="index.html"><small>Done &rarr;</small><b>Back to Home</b></a>
+</nav>
+</div><!-- /wrap -->
+
+<footer>
+  <div class="wrap">
+    <p><strong>See &middot; Think &middot; Explore &middot; Marvel</strong><br>UMPSA STEM LAB</p>
+    <p style="display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap;margin-top:.75rem;">
+      <span style="font-size:.78rem;opacity:.6;">&copy; 2026 UMPSA STEM Lab Engineering Education</span>
+      <a href="https://ee.ump.edu.my/hazlina/#research" target="_blank" rel="noopener" title="Research page" style="width:30px;height:30px;border-radius:50%;background:rgba(2,173,165,.18);border:1.5px solid rgba(2,173,165,.45);display:inline-flex;align-items:center;justify-content:center;color:#02ADA5;flex-shrink:0;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </a>
+      <a href="mailto:hazlina@umpsa.edu.my" title="Email" style="width:30px;height:30px;border-radius:50%;background:rgba(2,173,165,.18);border:1.5px solid rgba(2,173,165,.45);display:inline-flex;align-items:center;justify-content:center;color:#02ADA5;flex-shrink:0;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </a>
+    </p>
+    <p><a href="index.html">Home</a> &middot;
+       <a href="activity-0.html">Activity 0</a> &middot; <a href="activity-1.html">Activity 1</a> &middot;
+       <a href="activity-2.html">Activity 2</a> &middot; <a href="activity-3.html">Activity 3</a> &middot;
+       <a href="activity-4.html">Activity 4</a> &middot; <a href="activity-5.html">Activity 5</a> &middot;
+       <a href="activity-6.html">Activity 6</a> &middot; <a href="activity-7.html">Activity 7</a> &middot;
+       <a href="activity-8.html">Activity 8</a> &middot; <a href="activity-9.html">Activity 9</a> &middot;
+       <a href="activity-10.html">Activity 10</a> &middot; <a href="activity-11.html">Activity 11</a> &middot;
+       <a href="activity-12.html">Activity 12</a> &middot; <a href="activity-13.html">Activity 13</a> &middot;
+       <a href="project.html">Final Project</a> &middot; <a href="pinout.html">Pin reference</a></p>
+  </div>
+</footer>
+
+<script>
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbwEKS3VdUL8CaenRJ80wQ7ynRGE2lUNMdNs9BR5iqfMsD_rsu18e17t5JblEiuLP2RM/exec';
+var MAX_PER_TITLE = 2;
+var TITLES = [
+  {id:'P1', t:'SmartLab Climate Logger: Monitoring Comfort Conditions in a Teaching Lab', lv:'Standard',
+   o:['Reads temperature and humidity from the BME280.','Calculates and shows a comfort index on the OLED.','Red/yellow/green LEDs show comfortable, warm or uncomfortable.','Logs timestamped readings to .txt and Google Sheets.','Dashboard shows hourly trends and current comfort status.']},
+  {id:'P2', t:'StormWatch Pico: A Pressure-Drop Early Warning Station', lv:'Intermediate',
+   o:['Tracks air pressure over time.','Calculates the rate of pressure change.','Buzzer and red LED go off when pressure falls quickly.','Logs the pressure trend with timestamps.','Dashboard shows a pressure graph and a "storm risk" indicator.']},
+  {id:'P3', t:'Cabinet Guardian: Overheat and Humidity Alert System', lv:'Standard',
+   o:['Watches temperature and humidity against set limits.','Triggers the buzzer and LED alarm when a limit is crossed.','A button press acknowledges the alarm.','Logs each alarm and acknowledgement as an event.','Dashboard shows live values, alarm status and alarm history.']},
+  {id:'P4', t:'AgroSense: Simulated Smart Irrigation Controller *', lv:'Standard',
+   o:['Potentiometer stands in for soil moisture, calibrated to 0–100%.','3 LEDs show valve state: closed, half open, open.','(Bonus) PWM LED brightness shows how far the valve is open.','Logs moisture with real BME280 air readings.','Dashboard shows moisture, valve state and watering events.']},
+  {id:'P5', t:'Nursery Bay Monitor: Seedling Condition Tracker with Simulated Soil Input *', lv:'Standard',
+   o:['Reads soil moisture (potentiometer) with temperature and humidity (BME280).','Shows a "plant health" summary on the OLED.','Logs data over several sessions.','Dashboard compares the conditions.','Analyses how moisture changes alongside temperature.']},
+  {id:'P6', t:'Shake & Tell: Vibration Monitoring for Machine Health', lv:'Intermediate',
+   o:['Measures vibration with the MPU6050 on a fan or motor.','Computes vibration size and sets a normal baseline.','Flags abnormal vibration with LEDs and the buzzer.','Logs data marked as "normal" or "fault" periods.','Dashboard shows a vibration trend with fault alerts.']},
+  {id:'P7', t:'TiltGuard: Slope / Structure Tilt Monitoring Prototype', lv:'Intermediate',
+   o:['Calculates tilt angle from the MPU6050.','Shows small, medium and large tilt as green, yellow and red alerts.','Sends an MQTT warning when the angle passes a threshold.','Logs angle changes over time.','Dashboard shows live angle and alert history.']},
+  {id:'P8', t:'Posture Pal: Sitting Posture Tracker for Students', lv:'Intermediate',
+   o:['Tells upright from slouched posture using the MPU6050.','Buzzer gives a reminder after a long slouch.','Logs posture state and how long it lasts.','Calculates a daily posture score.','Dashboard shows the score and time in each posture.']},
+  {id:'P9', t:'Mesh Campus: Two-Node Wireless Sensor Network', lv:'Advanced',
+   o:['Sensor board measures and sends readings by radio.','Gateway board receives readings and uploads them over WiFi.','Logs readings with node IDs.','Checks for and records lost packets.','Dashboard shows the readings side by side and whether each node is online.']},
+  {id:'P10', t:'Cold Chain Tracker: Temperature and Shock Logging for Food or Vaccine Transport', lv:'Advanced',
+   o:['Monitors temperature with the BME280.','Detects drop and impact events with the MPU6050.','Records temperature breaches and shock events with timestamps.','Keeps data when WiFi is lost.','Dashboard shows a trip summary: temperature curve, breach count and shock events.']}
+];
+var OWN = {id:'P0', t:'Own proposal (needs lecturer approval)'};
+var board = []; var courseFilter = ''; /* rows from the Sheet: {group_name, title_id, title, members:[...], status} */
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function titleById(id){for(var i=0;i<TITLES.length;i++)if(TITLES[i].id===id)return TITLES[i];return id==='P0'?OWN:null;}
+function counts(id){var a=0,p=0;board.forEach(function(r){if(r.title_id!==id)return;if(r.status==='Approved')a++;else if(r.status==='Pending')p++;});return{a:a,p:p};}
+
+function renderTitles(){
+  var g=document.getElementById('titleGrid');
+  g.innerHTML=TITLES.map(function(T,i){
+    var c=counts(T.id),full=c.a>=MAX_PER_TITLE;
+    var slot=full?'<span class="tag slot-full">Full</span>'
+      :'<span class="tag slot-open">'+(MAX_PER_TITLE-c.a)+' of '+MAX_PER_TITLE+' places left</span>';
+    var pend=c.p?'<span class="tag">'+c.p+' pending</span>':'';
+    return '<div class="tcard'+(full?' full':'')+'"><div class="top"><span class="n">'+(i+1)+'</span><h3>'+esc(T.t)+'</h3></div>'+
+      '<div class="tags"><span class="tag lv-'+T.lv+'">'+T.lv+'</span>'+slot+pend+'</div>'+
+      '<details><summary>Expected outcomes</summary><ol>'+T.o.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></details></div>';
+  }).join('');
+}
+
+function renderSelects(){
+  ['c1','c2'].forEach(function(id){
+    var s=document.getElementById(id),cur=s.value;
+    var html='<option value="">'+(id==='c1'?'Choose a title…':'Choose a backup title…')+'</option>';
+    TITLES.forEach(function(T,i){
+      var full=counts(T.id).a>=MAX_PER_TITLE;
+      html+='<option value="'+T.id+'"'+(full?' disabled':'')+'>'+(i+1)+'. '+esc(T.t.replace(' *',''))+(full?' — Full':'')+'</option>';
+    });
+    html+='<option value="P0">'+OWN.t+'</option>';
+    s.innerHTML=html; if(cur) s.value=cur;
+  });
+}
+
+function renderBoard(){
+  var out=document.getElementById('boardOut');
+  var rows=TITLES.concat([OWN]).map(function(T,i){
+    var gs=board.filter(function(r){return r.title_id===T.id&&(!courseFilter||r.course===courseFilter);});
+    if(T.id==='P0'&&!gs.length) return '';
+    var cell=gs.length?gs.map(function(r){
+      var label=r.status==='Rejected'?'Not approved':r.status;
+      var extra=T.id==='P0'&&r.title?'<small>&ldquo;'+esc(r.title)+'&rdquo;</small>':'';
+      var ct=r.course?'<span class="ctag '+esc(r.course)+'">'+esc(r.course)+'</span>':'';
+      return '<div class="grp">'+ct+'<b>'+esc(r.group_name)+'</b> <span class="pill '+esc(r.status)+'">'+esc(label)+'</span>'+extra+
+        '<small>'+r.members.map(esc).join(' &middot; ')+'</small></div>';
+    }).join(''):'<span class="free">No group yet</span>';
+    var num=T.id==='P0'?'':(i+1)+'. ';
+    return '<tr><td class="t">'+num+esc(T.t.replace(' *',''))+'</td><td>'+cell+'</td></tr>';
+  }).join('');
+  out.innerHTML='<div class="tablescroll"><table class="alloc"><tr><th>Title</th><th>Groups</th></tr>'+rows+'</table></div>';
+}
+
+function loadBoard(){
+  var out=document.getElementById('boardOut'),when=document.getElementById('boardWhen');
+  if(location.protocol==='file:'){out.innerHTML='<div class="boardmsg">The board loads when this page is opened from the website (https), not from a file on your computer.</div>';renderTitles();renderSelects();return;}
+  when.textContent='Loading…';
+  fetch(GAS_URL+'?action=project_board&t='+Date.now()).then(function(r){return r.json();}).then(function(d){
+    board=(d&&d.rows)||[];
+    renderBoard();renderTitles();renderSelects();
+    when.textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  }).catch(function(){
+    out.innerHTML='<div class="boardmsg">The board could not be loaded right now. Check your internet connection and press Refresh.</div>';
+    when.textContent='';renderTitles();renderSelects();
+  });
+}
+
+function profile(){try{return JSON.parse(localStorage.getItem('lilex_profile')||localStorage.getItem('lilex_lms_student')||'null');}catch(e){return null;}}
+
+(function prefill(){
+  var p=profile(); if(!p) return;
+  if(p.name) document.getElementById('m1n').value=p.name;
+  if(p.matric) document.getElementById('m1m').value=String(p.matric).trim().toUpperCase();
+  if(p.kelas) document.getElementById('gClass').value=p.kelas;
+})();
+
+document.getElementById('c1').addEventListener('change',toggleOwn);
+document.getElementById('c2').addEventListener('change',toggleOwn);
+function toggleOwn(){
+  var own=document.getElementById('c1').value==='P0'||document.getElementById('c2').value==='P0';
+  document.getElementById('ownBox').classList.toggle('show',own);
+}
+document.querySelectorAll('#reqForm input,#reqForm select,#reqForm textarea').forEach(function(el){
+  el.addEventListener('input',function(){el.classList.remove('field-err');document.getElementById('formErr').textContent='';});
+});
+
+document.getElementById('reqForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var $=function(id){return document.getElementById(id);};
+  var errEl=$('formErr'); errEl.textContent='';
+  document.querySelectorAll('.field-err').forEach(function(e){e.classList.remove('field-err');});
+  var need=['gCourse','gName','gClass','m1n','m1m','m2n','m2m','m3n','m3m','c1','c2'];
+  var c1=$('c1').value,c2=$('c2').value;
+  if(c1==='P0'||c2==='P0') need.push('ownT','ownD');
+  var missing=need.filter(function(id){return !$(id).value.trim();});
+  if(missing.length){missing.forEach(function(id){$(id).classList.add('field-err');});errEl.textContent='Fill in every highlighted field first.';$(missing[0]).focus();return;}
+  var mats=['m1m','m2m','m3m'].map(function(id){return $(id).value.trim().toUpperCase();});
+  if(new Set(mats).size<3){errEl.textContent='Each member needs a different matric number.';return;}
+  if(c1===c2){$('c2').classList.add('field-err');errEl.textContent='Your backup title must be different from your first choice.';return;}
+  var T1=titleById(c1),T2=titleById(c2);
+  var payload={
+    event:'project_request',
+    matric:mats[0],
+    course:$('gCourse').value, group_name:$('gName').value.trim(), class:$('gClass').value.trim(),
+    m1_name:$('m1n').value.trim(), m1_matric:mats[0],
+    m2_name:$('m2n').value.trim(), m2_matric:mats[1],
+    m3_name:$('m3n').value.trim(), m3_matric:mats[2],
+    choice1_id:c1, choice1_title:T1.t.replace(' *',''),
+    choice2_id:c2, choice2_title:T2.t.replace(' *',''),
+    own_title:(c1==='P0'||c2==='P0')?$('ownT').value.trim():'',
+    own_desc:(c1==='P0'||c2==='P0')?$('ownD').value.trim():'',
+    leader_email:(profile()||{}).email||'', leader_phone:(profile()||{}).phone||'',
+    submitted_at:new Date().toISOString()
+  };
+  if(location.protocol==='file:'){errEl.textContent='Open this page from the website (https) to submit.';return;}
+  fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  var ok=$('okBox');
+  ok.innerHTML='<b>Request sent for '+esc(payload.group_name)+' ('+esc(payload.course)+').</b><br>First choice: '+esc(payload.choice1_title)+
+    '<br>Backup: '+esc(payload.choice2_title)+'<br><small>It will appear on the board as Pending within a minute. Press Refresh on the board to check. Your lecturer will approve it there.</small>';
+  ok.classList.add('show');
+  setTimeout(loadBoard,4000);
+});
+
+document.getElementById('refreshBtn').addEventListener('click',loadBoard);
+document.querySelectorAll('#filt button').forEach(function(b){b.addEventListener('click',function(){
+  courseFilter=b.getAttribute('data-c');
+  document.querySelectorAll('#filt button').forEach(function(x){x.classList.toggle('on',x===b);});
+  renderBoard();
+});});
+renderTitles();renderSelects();loadBoard();
+
+(function chip(){
+  var s=profile(); if(!s||!s.name) return;
+  document.getElementById('chipAvatar').textContent=s.name.charAt(0).toUpperCase();
+  document.getElementById('chipName').textContent=s.name+(s.matric?' · '+s.matric:'');
+  document.getElementById('activeStudentChip').style.display='flex';
+})();
+</script>
+</body>
+</html>
